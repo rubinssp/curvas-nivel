@@ -51,6 +51,8 @@
   #ctl3d .linha { margin:0; }
   #ctl3d button { padding:6px 10px; font-size:13px; }
   #msg3d { position:absolute; inset:0; display:flex; align-items:center; justify-content:center; text-align:center; padding:20px; font-size:15px; color:#334; }
+  body.modo3d #painel { max-height:30vh; }
+  body.modo3d #resultado, body.modo3d details { display:none !important; }
   #ajuda3d { position:absolute; right:8px; bottom:8px; font-size:11px; color:#334; background:rgba(255,255,255,.75); padding:3px 7px; border-radius:5px; }
 </style>
 </head>
@@ -587,6 +589,7 @@
     $('map').style.display = em3d ? 'none' : '';
     $('v3d').style.display = em3d ? 'block' : 'none';
     $('legenda').style.display = (!em3d && ultimo && ultimo.r.curvas.length) ? 'block' : 'none';
+    document.body.classList.toggle('modo3d', em3d);
     $('abaMapa').classList.toggle('on', !em3d); $('aba3d').classList.toggle('on', em3d);
     if (em3d) { if (window.Visao3D) window.Visao3D.mostrar(); else $('msg3d').textContent = 'Carregando visualizador 3D…'; }
     else { if (window.Visao3D) window.Visao3D.ocultar(); setTimeout(function () { map.invalidateSize(); }, 50); }

@@ -18,7 +18,8 @@ let estado = null;             // { base, relevo, tamanho, mpp, texSat, temCores
 
 // ---------- Inicialização ----------
 function iniciar() {
-  renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
+  renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: true });
+  renderer.setClearColor(0x000000, 0);
   renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   host.insertBefore(renderer.domElement, host.firstChild);
@@ -268,7 +269,7 @@ function enquadrar() {
   const t = estado.tamanho, exag = parseFloat($('exag3d').value) || 1;
   controls.target.set(0, estado.relevo * exag * 0.4, 0);
   // vista oblíqua a partir do sul-sudoeste
-  camera.position.set(-t * 0.35, t * 0.75 + estado.relevo * exag, t * 0.95);
+  camera.position.set(-t * 0.22, t * 0.48 + estado.relevo * exag, t * 0.62);
   camera.near = Math.max(0.5, t / 2000);
   camera.far = t * 30;
   camera.updateProjectionMatrix();
@@ -279,7 +280,12 @@ function enquadrar() {
 
 function salvarPng() {
   renderer.render(scene, camera);
-  renderer.domElement.toBlob((b) => {
+  const src = renderer.domElement, out = document.createElement('canvas');
+  out.width = src.width; out.height = src.height;
+  const ctx = out.getContext('2d'), grad = ctx.createLinearGradient(0, 0, 0, out.height);
+  grad.addColorStop(0, '#bcd3e6'); grad.addColorStop(1, '#eef2f4');
+  ctx.fillStyle = grad; ctx.fillRect(0, 0, out.width, out.height); ctx.drawImage(src, 0, 0);
+  out.toBlob((b) => {
     const a = document.createElement('a');
     const d = window.CurvasApp.dados();
     a.href = URL.createObjectURL(b);
