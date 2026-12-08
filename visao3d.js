@@ -10,7 +10,7 @@ const host = $('v3d');
 
 const URL_SAT = 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}';
 const MAX_LADO = 350;          // nós por lado da malha 3D
-const OFFSET_CURVA = 0.6;      // m acima do terreno (antes do exagero)
+const OFFSET_CURVA = 0.4;      // m acima da superfície da malha (antes do exagero)
 
 let renderer, scene, camera, controls, grupo, malha, linhas, norte;
 let visivel = false, versaoAtual = -1, rafId = 0;
@@ -178,13 +178,23 @@ async function construir(d) {
   }));
   grupo.add(malha);
 
-  // curvas de nível em 3D
+  // curvas de nível em 3D, assentadas na superfície da malha (mesma triangulação a-e-b / b-e-f)
+  const zN = (r, c) => pos[(r * nx + c) * 3 + 1];
+  const achar = (arr, v, n) => { let k = Math.floor((v - arr[0]) / passo); k = Math.max(0, Math.min(n - 2, k)); while (k < n - 2 && v > arr[k + 1]) k++; while (k > 0 && v < arr[k]) k--; return k; };
+  const alturaMalha = (x, y) => {
+    const c = achar(cols, x, nx), r = achar(rows, y, ny);
+    const fx = Math.max(0, Math.min(1, (x - cols[c]) / (cols[c + 1] - cols[c])));
+    const fy = Math.max(0, Math.min(1, (y - rows[r]) / (rows[r + 1] - rows[r])));
+    const za = zN(r, c), zb = zN(r, c + 1), ze = zN(r + 1, c), zf = zN(r + 1, c + 1);
+    return fx + fy <= 1 ? za + fx * (zb - za) + fy * (ze - za) : zf + (1 - fx) * (ze - zf) + (1 - fy) * (zb - zf);
+  };
   const seg = [], cores = [];
   d.curvas.forEach((cv) => {
-    const y = cv.cota - base + OFFSET_CURVA, m = cv.mestra ? 1 : 0;
+    const m = cv.mestra ? 1 : 0;
     cv.linhas.forEach((l) => {
+      const ys = l.map((p) => alturaMalha(p[0], p[1]) + OFFSET_CURVA);
       for (let n = 0; n < l.length - 1; n++) {
-        seg.push((l[n][0] - ic) * mpp, y, (l[n][1] - jc) * mpp, (l[n + 1][0] - ic) * mpp, y, (l[n + 1][1] - jc) * mpp);
+        seg.push((l[n][0] - ic) * mpp, ys[n], (l[n][1] - jc) * mpp, (l[n + 1][0] - ic) * mpp, ys[n + 1], (l[n + 1][1] - jc) * mpp);
         cores.push(m, m);
       }
     });
