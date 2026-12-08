@@ -1,7 +1,9 @@
 // Guarda o app no aparelho. Imagem de satélite e altitudes sempre vêm da internet.
-const CACHE = 'curvas-nivel-v2';
-const APP = ['./', 'index.html', 'curvas.js', 'manifest.webmanifest', 'icon.svg',
-  'https://unpkg.com/leaflet@1.9.4/dist/leaflet.css', 'https://unpkg.com/leaflet@1.9.4/dist/leaflet.js'];
+const CACHE = 'curvas-nivel-v3';
+const APP = ['./', 'index.html', 'curvas.js', 'visao3d.js', 'manifest.webmanifest', 'icon.svg',
+  'https://unpkg.com/leaflet@1.9.4/dist/leaflet.css', 'https://unpkg.com/leaflet@1.9.4/dist/leaflet.js',
+  'https://unpkg.com/three@0.160.0/build/three.module.js',
+  'https://unpkg.com/three@0.160.0/examples/jsm/controls/OrbitControls.js'];
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(APP)).then(() => self.skipWaiting()));
